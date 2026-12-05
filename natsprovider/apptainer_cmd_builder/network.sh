@@ -1,6 +1,11 @@
 ## network.sh
 ## Imported helper functions to setup the network namespace
 
+if [ ! -e /dev/net/tun ]; then
+  echo "[network] /dev/net/tun does not exist"
+  exit 1
+fi
+
 ## Global variables:
 ##  - cgroup file descriptor
 INTERLINK_CG=""
