@@ -208,3 +208,5 @@ interlink_proxy_cmd_bg /bin/bash -c "
 "
 
 echo "[network] Setup completed"
+
+export RUST_LOG=DEBUG
