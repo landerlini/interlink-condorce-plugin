@@ -172,6 +172,7 @@ echo "[network] Configuring a new TUN device and run tun2socks"
 
 # Run network setup and then `exec tun2socks` so the only long-lived process is tun2socks.
 interlink_proxy_cmd_bg /bin/bash -c "
+  echo '[network] Configuring TUN device and routing...'
   set -e
   DEFAULT_GATEWAY=\$(ip route show default | awk '{print \$3}')
   ip tuntap add mode tun dev tun0
@@ -192,6 +193,8 @@ interlink_proxy_cmd_bg /bin/bash -c "
   # ip route add default via %(tun_ip)s dev tun0
   # ip route add 10.0.0.0/8 via \$DEFAULT_GATEWAY dev tap0
   ### 
+
+  echo '[network] Preparing namespace...'
 
   ip route add %(cluster_cidr)s via %(tun_ip)s dev tun0
   mount --bind $TMP_RESOLV_CONF /etc/resolv.conf
