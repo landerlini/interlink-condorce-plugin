@@ -195,6 +195,12 @@ interlink_proxy_cmd_bg /bin/bash -c "
 
   ip route add %(cluster_cidr)s via %(tun_ip)s dev tun0
   mount --bind $TMP_RESOLV_CONF /etc/resolv.conf
+  echo "[network] Temporary resolv.conf:"
+  cat /etc/resolv.conf
+  echo "[network] Verify mount of /etc/resolv.conf:"
+  findmnt /etc/resolv.conf
+  mount | grep resolv.conf
+
   exec \"%(tun2socks_binary)s\" -device tun0 -proxy \"socks5://localhost:$DPORT\" -interface tap0
 "
 
