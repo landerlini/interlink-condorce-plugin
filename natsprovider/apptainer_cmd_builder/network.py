@@ -32,6 +32,11 @@ class NetworkConfig(BaseModel, extra='forbid'):
         description="Finalization string used to stop the tunnel",
     )
 
+    warmup_seconds: int = Field(
+        default=5,
+        description="Number of seconds to wait for the tunnel to be established before starting the job",
+    )
+
     enabled: bool = True
 
     def initialize(self) -> str:
@@ -44,6 +49,12 @@ class NetworkConfig(BaseModel, extra='forbid'):
     def connect(self) -> str:
         """Minimal command establishing the connection with parameters of the pod"""
         if self.enabled:
+            if self.warmup_seconds > 0:
+                return "\n".join([
+                    self.connection, 
+                    "## Warm up tunnel...",
+                    f"sleep {self.warmup_seconds}"
+                ])
             return self.connection
 
         return ""
