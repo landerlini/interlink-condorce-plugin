@@ -207,6 +207,7 @@ interlink_proxy_cmd_bg /bin/bash -c "
   exec \"%(tun2socks_binary)s\" -device tun0 -proxy \"socks5://localhost:$DPORT\" -interface tap0
 "
 
-echo "[network] Setup completed"
+sleep 5
 
-export RUST_LOG=DEBUG
+echo "[network] Setup completed. ip address:"
+ip address 
