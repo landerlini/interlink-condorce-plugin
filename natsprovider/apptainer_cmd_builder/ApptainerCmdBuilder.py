@@ -118,7 +118,9 @@ class ApptainerCmdBuilder(BaseModel, extra="forbid"):
 
         # Overwrite the status file with the actual return code after each container finishes
         ret += [
-            "wait ${pids[%d]}; echo -n $? > %s"
+            "rc=0 \n"
+            "wait ${pids[%d]} || rc=$? \n"
+            "echo -n \"$rc\" > %s"
             % (i_container, container.return_code_path)
             for i_container, container in enumerate(self.containers)
         ]
