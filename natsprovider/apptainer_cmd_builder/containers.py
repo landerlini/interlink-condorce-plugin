@@ -318,6 +318,8 @@ class ContainerSpec(BaseModel, extra="forbid"):
         # Environment
         ret += [f"--env-file \"$(realpath {self.env_file_path})\""]
 
+        ret += ["/etc/resolv.conf:/etc/resolv.conf:ro"]  # Mounts host resolv.conf
+
         # Mounts termination log
         if self.mount_termination_log:
             ret += [f"--bind $(realpath {self.termination_log}):/dev/termination-log"]
@@ -327,7 +329,6 @@ class ContainerSpec(BaseModel, extra="forbid"):
             ret += [
                 f"--bind $(realpath {self.tmp_dir}):/tmp",
                 f"--bind $(realpath {self.var_tmp_dir}):/var/tmp",
-                f"--bind /etc/resolv.conf:/etc/resolv.conf",
             ]
         elif self.tmp_dir_mode == "scratch":
             ret += [
