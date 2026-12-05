@@ -318,8 +318,6 @@ class ContainerSpec(BaseModel, extra="forbid"):
         # Environment
         ret += [f"--env-file \"$(realpath {self.env_file_path})\""]
 
-        ret += ["--bind $TMP_RESOLV_CONF:/etc/resolv.conf:ro"]  # Mounts host resolv.conf
-
         # Mounts termination log
         if self.mount_termination_log:
             ret += [f"--bind $(realpath {self.termination_log}):/dev/termination-log"]
