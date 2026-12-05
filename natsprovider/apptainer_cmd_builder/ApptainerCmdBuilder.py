@@ -132,7 +132,7 @@ class ApptainerCmdBuilder(BaseModel, extra="forbid"):
 
         for container in (self.init_containers or []) + (self.containers or []):
             ret += [
-                f"echo '=== Working directory of container {container.uid} ==='\nls -blrt {container.workdir}"
+                f"echo '=== Working directory of container {container.uid} ==='\nls -albrt {container.workdir}"
             ]
 
         ret += ["WDIR=$PWD"]
