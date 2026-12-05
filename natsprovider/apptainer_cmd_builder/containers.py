@@ -316,7 +316,7 @@ class ContainerSpec(BaseModel, extra="forbid"):
                     ret.append(prop_schema["arg"] % getattr(self, prop_name))
 
         # Environment
-        ret += [f"--env-file {self.env_file_path}"]
+        ret += [f"--env-file \"$(realpath {self.env_file_path})\""]
 
         # Mounts termination log
         if self.mount_termination_log:
