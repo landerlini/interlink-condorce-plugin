@@ -320,13 +320,13 @@ class ContainerSpec(BaseModel, extra="forbid"):
 
         # Mounts termination log
         if self.mount_termination_log:
-            ret += [f"--bind {self.termination_log}:/dev/termination-log"]
+            ret += [f"--bind $(realpath {self.termination_log}):/dev/termination-log"]
 
         # Volumes
         if self.tmp_dir_mode == "bind":
             ret += [
-                f"--bind {self.tmp_dir}:/tmp",
-                f"--bind {self.var_tmp_dir}:/var/tmp",
+                f"--bind $(realpath {self.tmp_dir}):/tmp",
+                f"--bind $(realpath {self.var_tmp_dir}):/var/tmp",
             ]
         elif self.tmp_dir_mode == "scratch":
             ret += [
@@ -341,7 +341,7 @@ class ContainerSpec(BaseModel, extra="forbid"):
 
         # Executable
         if self.entrypoint and not self.is_simple_cmd:
-            ret += [f"--bind {self.executable_path}:/mnt/apptainer_cmd_builder/run"]
+            ret += [f"--bind $(realpath {self.executable_path}):/mnt/apptainer_cmd_builder/run"]
 
         return list(set(ret))
 

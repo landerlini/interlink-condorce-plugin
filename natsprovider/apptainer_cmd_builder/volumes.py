@@ -406,7 +406,7 @@ def clone_git_repo(
         init_script=textwrap.dedent(f"""
         rm -rf %(host_path)s
         mkdir -p %(host_path)s
-        {apptainer_exec} run --bind %(host_path)s:/mnt/repo docker://alpine/git:latest clone {git_repo} /mnt/repo
+        {apptainer_exec} run --bind "$(realpath %(host_path)s)":/mnt/repo docker://alpine/git:latest clone {git_repo} /mnt/repo
         """),
         cleanup_script=textwrap.dedent(f"""
         rm -rf %(host_path)s
@@ -446,7 +446,7 @@ class VolumeBind(BaseModel, extra="forbid"):
 
     def __str__(self):
         if self.mount_type in ["bind"]:
-            return f"--bind {self.host_path}:{self.container_path}:{'ro' if self.read_only else 'rw'}"
+            return f"--bind $(realpath {self.host_path}):{self.container_path}:{'ro' if self.read_only else 'rw'}"
         elif self.mount_type in ["scratch"]:
             return f"--scratch {self.container_path}"
         elif self.mount_type in ["fuse"]:
