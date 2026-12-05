@@ -327,7 +327,7 @@ class ContainerSpec(BaseModel, extra="forbid"):
             ret += [
                 f"--bind $(realpath {self.tmp_dir}):/tmp",
                 f"--bind $(realpath {self.var_tmp_dir}):/var/tmp",
-                f"--bind /etc/resolv.conf:/var/tmp",
+                f"--bind /etc/resolv.conf:/etc/resolv.conf",
             ]
         elif self.tmp_dir_mode == "scratch":
             ret += [
