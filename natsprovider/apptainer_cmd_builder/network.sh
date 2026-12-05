@@ -153,7 +153,7 @@ interlink_make_namespace
 DPORT=%(dynamic_fwd_port)d 
 
 # Setup the /etc/resolv.conf file with precedence to cluster DNS
-TMP_RESOLV_CONF=%(tmp_resolv_conf)s
+TMP_RESOLV_CONF="$(realpath %(tmp_resolv_conf)s)"
 echo "[network] Creating temporary resolv.conf file in '$TMP_RESOLV_CONF'"
 cat <<EOF > $TMP_RESOLV_CONF
 %(cluster_resolv_conf)s
