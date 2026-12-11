@@ -141,19 +141,19 @@ class ApptainerCmdBuilder(BaseModel, extra="forbid"):
             + " ".join(
                 [
                     *[
-                        f"-C $WDIR/{c.workdir} {os.path.basename(c.log_path)}"
+                        f"-C {'$WDIR/' if not c.workdir[0] in ('/', '$') else ''}{c.workdir} {os.path.basename(c.log_path)}"
                         for c in self.init_containers
                     ],
                     *[
-                        f"-C $WDIR/{c.workdir} {os.path.basename(c.return_code_path)}"
+                        f"-C {'$WDIR/' if not c.workdir[0] in ('/', '$') else ''}{c.workdir} {os.path.basename(c.return_code_path)}"
                         for c in self.init_containers
                     ],
                     *[
-                        f"-C $WDIR/{c.workdir} {os.path.basename(c.log_path)}"
+                        f"-C {'$WDIR/' if not c.workdir[0] in ('/', '$') else ''}{c.workdir} {os.path.basename(c.log_path)}"
                         for c in self.containers
                     ],
                     *[
-                        f"-C $WDIR/{c.workdir} {os.path.basename(c.return_code_path)}"
+                        f"-C {'$WDIR/' if not c.workdir[0] in ('/', '$') else ''}{c.workdir} {os.path.basename(c.return_code_path)}"
                         for c in self.containers
                     ],
                 ]
