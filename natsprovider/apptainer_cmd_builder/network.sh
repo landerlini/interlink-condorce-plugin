@@ -139,12 +139,17 @@ interlink_ws_connect() {
   local WEBSOCKET_URL="$4"
 
   # Start wstunnel in background inside the namespace and track it.
-  RUST_LOG=DEBUG interlink_proxy_cmd_bg  "%(wstunnel_binary)s" client \
-    --no-color \
-    $PORT_MAPPING \
-    -L socks5://127.0.0.1:%(dynamic_fwd_port)d \
-    --http-upgrade-path-prefix "$PATH_PREFIX/$AUTH_TOKEN" \
-    "$WEBSOCKET_URL"
+  RUST_LOG=DEBUG interlink_proxy_cmd_bg  \
+    strace -f -tt \
+      -e trace=sendto,sendmsg,write,recvfrom,recvmsg,read \
+      -s 128 \
+      -o /home/anderlin/wstunnel.strace \
+      "%(wstunnel_binary)s" client \
+      --no-color \
+      $PORT_MAPPING \
+      -L socks5://127.0.0.1:%(dynamic_fwd_port)d \
+      --http-upgrade-path-prefix "$PATH_PREFIX/$AUTH_TOKEN" \
+      "$WEBSOCKET_URL"
 }
 
 # ====== Main ======
