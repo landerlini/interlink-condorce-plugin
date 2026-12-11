@@ -201,7 +201,7 @@ interlink_proxy_cmd_bg /bin/bash -c "
 
   echo '[network] Preparing namespace...'
 
-  ip route add %(cluster_cidr)s via %(tun_ip)s dev tun0
+  ip route add %(cluster_cidr)s dev tun0
   mount --bind $TMP_RESOLV_CONF /etc/resolv.conf
   echo "[network] Temporary resolv.conf:"
   cat /etc/resolv.conf
