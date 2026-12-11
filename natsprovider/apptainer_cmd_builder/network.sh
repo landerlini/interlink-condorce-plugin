@@ -213,6 +213,7 @@ interlink_proxy_cmd_bg /bin/bash -c "
 "
 
 sleep 5
+interlink_proxy_cmd_bg tcpdump -ni tap0 -s 0 host 131.154.98.96 and port 443
 
 echo "[network] Setup completed. ip address:"
 ip address 
