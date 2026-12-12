@@ -203,9 +203,9 @@ interlink_proxy_cmd_bg /bin/bash -c "
 
   ip route add %(cluster_cidr)s dev tun0
   mount --bind $TMP_RESOLV_CONF /etc/resolv.conf
-  echo "[network] Temporary resolv.conf:"
+  echo '[network] Temporary resolv.conf:'
   cat /etc/resolv.conf
-  echo "[network] Verify mount of /etc/resolv.conf:"
+  echo '[network] Verify mount of /etc/resolv.conf:'
   findmnt /etc/resolv.conf
   mount | grep resolv.conf
 
@@ -213,6 +213,11 @@ interlink_proxy_cmd_bg /bin/bash -c "
 "
 
 sleep 5
+
+if ! interlink_proxy_cmd ip link show tun0 | grep -q LOWER_UP; then
+  echo "[network] ERROR: tun2socks is not attached to tun0"
+  exit 1
+fi
 
 echo "[network] Setup completed. ip address:"
 ip address 
