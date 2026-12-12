@@ -182,7 +182,7 @@ interlink_proxy_cmd_bg /bin/bash -c "
   DEFAULT_GATEWAY=\$(ip route show default | awk '{print \$3}')
   ip tuntap add mode tun dev tun0
   ip addr add %(tun_ip)s/24 dev tun0
-  ip link set dev tun0 up
+  ip link set dev tun0 mtu 1200 up # <-- TODO: make this configurable
   ip route del default
   ip route add default via \$DEFAULT_GATEWAY dev %(default_gateway_device)s
 
@@ -213,7 +213,6 @@ interlink_proxy_cmd_bg /bin/bash -c "
 "
 
 sleep 5
-interlink_proxy_cmd_bg /usr/sbin/tcpdump -ni tap0 -s 0 host 131.154.98.96 and port 443
 
 echo "[network] Setup completed. ip address:"
 ip address 
