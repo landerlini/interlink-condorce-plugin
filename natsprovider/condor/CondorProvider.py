@@ -14,7 +14,6 @@ class CondorProvider(BaseNatsProvider):
         self.condor = CondorConfiguration(
             pool=build_config.condor.pool,
             scheduler_name=build_config.condor.scheduler,
-            bearer_token_path=self.build_config.condor.bearer_token_path,
             token_validity_seconds=self.build_config.condor.token_validity_seconds,
         )
 
