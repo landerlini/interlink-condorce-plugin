@@ -180,6 +180,7 @@ interlink_proxy_cmd_bg /bin/bash -c "
   echo '[network] Configuring TUN device and routing...'
   set -e
   DEFAULT_GATEWAY=\$(ip route show default | awk '{print \$3}')
+  ip link set lo up
   ip tuntap add mode tun dev tun0
   ip addr add %(tun_ip)s/24 dev tun0
   ip link set dev tun0 mtu %(tun_mtu)s up 
