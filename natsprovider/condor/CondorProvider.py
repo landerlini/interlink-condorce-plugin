@@ -14,7 +14,6 @@ class CondorProvider(BaseNatsProvider):
         self.condor = CondorConfiguration(
             pool=build_config.condor.pool,
             scheduler_name=build_config.condor.scheduler,
-            token_validity_seconds=self.build_config.condor.token_validity_seconds,
         )
 
     async def create_pod(
