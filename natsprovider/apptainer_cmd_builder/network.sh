@@ -139,7 +139,7 @@ interlink_ws_connect() {
   local WEBSOCKET_URL="$4"
 
   # Start wstunnel in background inside the namespace and track it.
-  RUST_LOG=DEBUG interlink_proxy_cmd_bg  "%(wstunnel_binary)s" client \
+  interlink_proxy_cmd_bg  "%(wstunnel_binary)s" client \
     --no-color \
     $PORT_MAPPING \
     -L socks5://127.0.0.1:%(dynamic_fwd_port)d \
