@@ -433,7 +433,7 @@ def _make_network_config(
 
     # Initialize the configuration based on the target site
     net_build_cfg = build_config.network.model_dump()
-    volume_build_cfg = build_config.network.model_dump()
+    volume_build_cfg = build_config.volumes.model_dump()
 
     # Update information on the cluster network from either the pod or the plugin
     net_build_cfg["cluster_resolv_conf"] = annotations.get(
