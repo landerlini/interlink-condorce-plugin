@@ -4,6 +4,7 @@ from .. import interlink
 from ..utils import compute_pod_resource, JobStatus, Resources
 from ..BaseNatsProvider import BaseNatsProvider
 from ..apptainer_cmd_builder import BuildConfig
+from textwrap import dedent
 
 CondorConfiguration.initialize_htcondor()
 
@@ -15,6 +16,14 @@ class CondorProvider(BaseNatsProvider):
             pool=build_config.condor.pool,
             scheduler_name=build_config.condor.scheduler,
         )
+        with open("/tmp/condor.env", "w") as f:
+            print(
+                dedent(f"""
+                export _CONDOR_COLLECTOR_HOST={build_config.condor.pool}
+                export _CONDOR_SCHEDULER_HOST={build_config.condor.scheduler}
+            """),
+                file=f,
+            )
 
     async def create_pod(
         self, job_name: str, job_sh: str, pod: interlink.PodRequest
