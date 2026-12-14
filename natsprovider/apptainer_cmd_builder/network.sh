@@ -26,9 +26,9 @@ INTERLINK_SLIRP_PID=""
 interlink_setup_cgroup() {
   if [ -d /sys/fs/cgroup ]; then
     INTERLINK_CG="/sys/fs/cgroup/nsenter-scope.$$"
-    if mkdir -p "$INTERLINK_CG" 2>/dev/null; then
+    if mkdir -p "$INTERLINK_CG" 2>%(dev_null)s; then
       # Add the current shell to the cgroup; children inherit membership.
-      echo $$ > "$INTERLINK_CG/cgroup.procs" 2>/dev/null || true
+      echo $$ > "$INTERLINK_CG/cgroup.procs" 2>%(dev_null)s || true
       INTERLINK_HAVE_CG=1
     fi
   fi
@@ -65,13 +65,13 @@ interlink_cleanup() {
   if [ "$INTERLINK_HAVE_CG" -eq 1 ]; then
     if [ -e "$INTERLINK_CG/cgroup.kill" ]; then
       # Kernel-supported atomic kill of all processes in the cgroup.
-      echo 1 > "$INTERLINK_CG/cgroup.kill" 2>/dev/null || true
+      echo 1 > "$INTERLINK_CG/cgroup.kill" 2>%(dev_null)s || true
     else
       # Fallback: iterate processes and kill manually.
       if [ -e "$INTERLINK_CG/cgroup.procs" ]; then
-        while read -r pid; do kill -TERM "$pid" 2>/dev/null || true; done < "$INTERLINK_CG/cgroup.procs"
+        while read -r pid; do kill -TERM "$pid" 2>%(dev_null)s || true; done < "$INTERLINK_CG/cgroup.procs"
         sleep 1
-        while read -r pid; do kill -KILL "$pid" 2>/dev/null || true; done < "$INTERLINK_CG/cgroup.procs"
+        while read -r pid; do kill -KILL "$pid" 2>%(dev_null)s || true; done < "$INTERLINK_CG/cgroup.procs"
       fi
     fi
     rmdir "$INTERLINK_CG" 2>/dev/null || true
@@ -93,7 +93,7 @@ interlink_make_namespace() {
   echo "[network] Net namespace pid: $INTERLINK_NETNS_PID"
   
   # Add anchor to the cgroup so we can clean it up reliably.
-  [ "$INTERLINK_HAVE_CG" -eq 1 ] && echo "$INTERLINK_NETNS_PID" > "$INTERLINK_CG/cgroup.procs" 2>/dev/null || true
+  [ "$INTERLINK_HAVE_CG" -eq 1 ] && echo "$INTERLINK_NETNS_PID" > "$INTERLINK_CG/cgroup.procs" 2>%(dev_null)s || true
   sleep 0.2
 }
 
@@ -109,7 +109,7 @@ interlink_make_tap_device() {
   INTERLINK_SLIRP_PID=$!
 
   echo "[network] Emulated TAP device (cidr: $cidr, mtu: $mtu, nspid: $nspid) with pid: $INTERLINK_SLIRP_PID"
-  [ "$INTERLINK_HAVE_CG" -eq 1 ] && echo "$INTERLINK_SLIRP_PID" > "$INTERLINK_CG/cgroup.procs" 2>/dev/null || true
+  [ "$INTERLINK_HAVE_CG" -eq 1 ] && echo "$INTERLINK_SLIRP_PID" > "$INTERLINK_CG/cgroup.procs" 2>%(dev_null)s || true
 
   sleep 1
 }
@@ -128,7 +128,7 @@ interlink_proxy_cmd_bg() {
     setpriv --pdeathsig TERM -- "$@" &
   local pid=$!
   INTERLINK_JOBS+=("$pid")
-  [ "$INTERLINK_HAVE_CG" -eq 1 ] && echo "$pid" > "$INTERLINK_CG/cgroup.procs" 2>/dev/null || true
+  [ "$INTERLINK_HAVE_CG" -eq 1 ] && echo "$pid" > "$INTERLINK_CG/cgroup.procs" 2>%(dev_null)s || true
 }
 
 # Create the WS tunnel
@@ -182,7 +182,7 @@ interlink_proxy_cmd_bg /bin/bash -c "
   DEFAULT_GATEWAY=\$(ip route show default | awk '{print \$3}')
   ip tuntap add mode tun dev tun0
   ip addr add %(tun_ip)s/24 dev tun0
-  ip link set dev tun0 mtu 1200 up # <-- TODO: make this configurable
+  ip link set dev tun0 mtu %(tun_mtu)s up 
   ip route del default
   ip route add default via \$DEFAULT_GATEWAY dev %(default_gateway_device)s
 

@@ -87,8 +87,8 @@ def _create_token_volume_dict(
     Internal. Creates a token volume, retrieving information from the cluster itself.
 
     Warning. This function assumes the plugin is running within **the same cluster
-    **as the submitted pod**. 
-    When using the plugin through the job-script mechanism for a third party cluster, 
+    **as the submitted pod**.
+    When using the plugin through the job-script mechanism for a third party cluster,
     the information retrieved is most likely incorrect.
     """
     global KUBERNETES_WAS_CONFIGURED
@@ -106,7 +106,7 @@ def _create_token_volume_dict(
     # Handles cases where token is not mounted
     if len(token_names) == 0:
         return {}
-    
+
     # Retrieve audiences from the token of this service
     with open("/var/run/secrets/kubernetes.io/serviceaccount/token") as token_file:
         token = token_file.read().strip()
@@ -115,8 +115,10 @@ def _create_token_volume_dict(
         payload_decoded = json.loads(
             base64.urlsafe_b64decode(payload + padding).decode("utf-8")
         )
-        audiences = payload_decoded.get("aud", ["https://kubernetes.default.svc.cluster.local"])
-    
+        audiences = payload_decoded.get(
+            "aud", ["https://kubernetes.default.svc.cluster.local"]
+        )
+
     # Retrieve the certificate for the cluster api server
     with open("/var/run/secrets/kubernetes.io/serviceaccount/ca.crt") as f:
         certificate = f.read()
@@ -168,6 +170,7 @@ def _create_token_volume_dict(
         for name in token_names
     }
 
+
 def _create_etc_hosts_volume_dict(
     pod: k8s.V1Pod,
     build_config: BuildConfig,
@@ -184,9 +187,7 @@ def _create_etc_hosts_volume_dict(
     return {
         "etc-hosts": volumes.StaticVolume(
             **build_config.base_volume_config(),
-            config={
-                "hosts": volumes.AsciiFileSpec(content="\n".join(lines + [""]))
-            },
+            config={"hosts": volumes.AsciiFileSpec(content="\n".join(lines + [""]))},
         )
     }
 
@@ -287,7 +288,9 @@ def _make_pod_volume_struct(
         )
     )
     token = _create_token_volume_dict(pod, build_config) if _provide_token else {}
-    etc_hosts = _create_etc_hosts_volume_dict(pod, build_config) if setup_network else {}
+    etc_hosts = (
+        _create_etc_hosts_volume_dict(pod, build_config) if setup_network else {}
+    )
 
     return {
         **empty_dirs,
@@ -356,16 +359,17 @@ def _make_container_list(
                     for vm in getattr(container, "volume_mounts")
                 ],
                 *[
-                    pod_volumes[k].mount("/etc", read_only=True) 
-                    for k in pod_volumes.keys() if k == "etc-hosts"
+                    pod_volumes[k].mount("/etc", read_only=True)
+                    for k in pod_volumes.keys()
+                    if k == "etc-hosts"
                 ],
                 cache_volume.mount(mount_path="/cache", read_only=False),
                 *[
-                    pod_volumes[k].mount(v.host_path_override) 
+                    pod_volumes[k].mount(v.host_path_override)
                     for k, v in pod_volumes.items()
-                    if k.startswith("slurm_vol_") and 
-                        v.host_path_override in build_config.volumes.slurm_paths
-                ]
+                    if k.startswith("slurm_vol_")
+                    and v.host_path_override in build_config.volumes.slurm_paths
+                ],
             ],
             [],
         )
@@ -429,6 +433,7 @@ def _make_network_config(
 
     # Initialize the configuration based on the target site
     net_build_cfg = build_config.network.model_dump()
+    volume_build_cfg = build_config.network.model_dump()
 
     # Update information on the cluster network from either the pod or the plugin
     net_build_cfg["cluster_resolv_conf"] = annotations.get(
@@ -452,7 +457,7 @@ def _make_network_config(
 
     # Plugs the built configuration in the NetworkConfig structure
     return NetworkConfig(
-        initialization=net_init_template % net_build_cfg,
+        initialization=net_init_template % (net_build_cfg | volume_build_cfg),
         connection=connection,
         proxy_cmd=build_config.network.proxy_cmd,
         finalization=build_config.network.tunnel_finalization,

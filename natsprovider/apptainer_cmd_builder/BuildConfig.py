@@ -70,6 +70,10 @@ class BuildConfig(BaseModel):
             default_factory=list,
             description="List of paths to mount in the container for SLURM jobs.",
         )
+        dev_null: str = Field(
+            default="/dev/null",
+            description="Path to the null device",
+        )
 
     class NodeOptions(BaseModel, extra="forbid"):
         """
@@ -430,6 +434,11 @@ class BuildConfig(BaseModel):
         tun_ip: str = Field(
             default="172.18.3.1",
             description="Static IP configuration for the TUN network interface",
+        )
+
+        tun_mtu: int = Field(
+            default=1200,
+            description="Maximum transfer unit of the TUN device (e.g. 80 bytes smaller than TAP MTU)",
         )
 
         tun2socks_binary: str = Field(
