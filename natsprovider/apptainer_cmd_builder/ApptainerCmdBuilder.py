@@ -94,7 +94,6 @@ class ApptainerCmdBuilder(BaseModel, extra="forbid"):
             ret += [
                 container.exec(self.network_config.proxy()),
                 "echo -n $? > %s" % container.return_code_path,
-                "cp %s %s" % (container.log_path, container.log_path),
             ]
 
         return "\n".join(ret)
