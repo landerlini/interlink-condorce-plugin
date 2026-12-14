@@ -28,3 +28,6 @@ IAM_CLIENT_SECRET = os.environ.get("IAM_CLIENT_SECRET", "")
 
 # TARGET_SITE is the site requirement for HTCondor jobs
 TARGET_SITE = os.environ.get("TARGET_SITE")
+
+# TARGET_MACHINE is the machine requirement for HTCondor jobs
+TARGET_MACHINE = os.environ.get("TARGET_MACHINE")

@@ -151,6 +151,11 @@ class CondorSubmit(BaseModel):
                     if cfg.TARGET_SITE
                     else []
                 )
+                + (
+                    ['requirements = TARGET.Machine == "%s"' % cfg.TARGET_MACHINE]
+                    if cfg.TARGET_MACHINE
+                    else []
+                )
             )
         }
         self.logger.debug("Generated submit file:\n%s", ret)
