@@ -20,7 +20,7 @@ class CondorProvider(BaseNatsProvider):
             print(
                 dedent(f"""
                 export _CONDOR_COLLECTOR_HOST={build_config.condor.pool}
-                export _CONDOR_SCHEDULER_HOST={build_config.condor.scheduler}
+                export _CONDOR_SCHEDD_HOST={build_config.condor.scheduler}
             """),
                 file=f,
             )
