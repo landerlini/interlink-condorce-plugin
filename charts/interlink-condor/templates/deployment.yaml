@@ -52,12 +52,10 @@ spec:
               value: /run/secrets/infn.it/token
             - name: _CONDOR_COLLECTOR_HOST
               value: {{ .Values.htcondor.host | default "htcondor" | quote }}
-            - name: _CONDOR_SCHEDD_NAME
+            - name: _CONDOR_SCHEDULER_HOST
               value: {{ .Values.htcondor.schedd | default "htcondor" | quote }}
             - name: DEBUG
               value: {{ .Values.htcondor.debug | default "false" | quote }}
-            - name: TARGET_SITE
-              value: {{ .Values.htcondor.targetSite | default "INFN-Padova-HPC" | quote }}
             - name: BEARER_TOKEN_PATH
               value: /run/secrets/infn.it/token
           command:

@@ -60,6 +60,11 @@ async def _shell(cmd: str):
     )
     stdout, stderr = await proc.communicate()
 
+    if proc.returncode is None:
+        raise subprocess.CalledProcessError(
+            returncode=-1, cmd="/bin/bash", stderr="Process did not complete"
+        )
+
     if proc.returncode > 0:
         logging.getLogger("CondorShell").error(str(stderr, "utf-8"))
         raise subprocess.CalledProcessError(
@@ -111,6 +116,10 @@ class CondorSubmit(BaseModel):
         description="Total amount of memory requested to run the job in MB",
     )
 
+    routing_requirements: dict[str, str] = Field(
+        default_factory=dict, description="Routing requirements for the Condor job"
+    )
+
     @property
     def logger(self) -> logging.Logger:
         logger = logging.getLogger("CondorSubmit")
@@ -119,6 +128,25 @@ class CondorSubmit(BaseModel):
 
     def submit_file(self, command: str, condor_dir: str):
         optional_field_keys = ["request_memory", "request_cpus", "request_gpus"]
+
+        resource_requirements = "\n".join(
+            [
+                f"{k} = {getattr(self, k)}"
+                for k in optional_field_keys
+                if getattr(self, k) is not None
+            ]
+        )
+
+        routing_requirements = (
+            "requirements = "
+            + (
+                " && ".join(
+                    [f'({k} == "{v}")' for k, v in self.routing_requirements.items()]
+                )
+            )
+            if len(self.routing_requirements) > 0
+            else ""
+        )
 
         ret = textwrap.dedent(f"""
             scitokens_file = /dev/null
@@ -131,7 +159,8 @@ class CondorSubmit(BaseModel):
             error                       = {os.path.join(condor_dir, self.stderr)}
             output                      = {os.path.join(condor_dir, self.stdout)}
             
-            %(optional_fields)s
+            %(resource_requirements)s
+            %(routing_requirements)s
             
             when_to_transfer_output     = {self.when_to_transfer_output}
             should_transfer_files       = {self.should_transfer_files}
@@ -140,23 +169,8 @@ class CondorSubmit(BaseModel):
             
             queue
         """) % {
-            "optional_fields": "\n".join(
-                [
-                    f"{k} = {getattr(self, k)}"
-                    for k in optional_field_keys
-                    if getattr(self, k) is not None
-                ]
-                + (
-                    ['requirements = TARGET.Site == "%s"' % cfg.TARGET_SITE]
-                    if cfg.TARGET_SITE
-                    else []
-                )
-                + (
-                    ['requirements = TARGET.Machine == "%s"' % cfg.TARGET_MACHINE]
-                    if cfg.TARGET_MACHINE
-                    else []
-                )
-            )
+            "resource_requirements": resource_requirements,
+            "routing_requirements": routing_requirements,
         }
         self.logger.debug("Generated submit file:\n%s", ret)
         return ret
@@ -164,12 +178,10 @@ class CondorSubmit(BaseModel):
 
 class CondorConfiguration(BaseModel):
     pool: str = Field(
-        default=cfg.CONDOR_COLLECTOR_HOST,
         description="Schedd central manager (e.g. ce01t-htc.cr.cnaf.infn.it:9619)",
     )
 
     scheduler_name: str = Field(
-        default=cfg.CONDOR_SCHEDD_NAME,
         description="Name of the scheduler (e.g. ce01t-htc.cr.cnaf.infn.it)",
     )
 

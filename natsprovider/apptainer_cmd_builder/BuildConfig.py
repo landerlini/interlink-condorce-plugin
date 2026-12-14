@@ -291,6 +291,28 @@ class BuildConfig(BaseModel):
             description="Bash lines to be appended to the job script, usually setting the environment.",
         )
 
+    class CondorOptions(BaseModel, extra="forbid"):
+        """
+        Options configuring the behavior of Condor jobs
+        """
+
+        pool: str = Field(
+            default=os.environ.get("_CONDOR_COLLECTOR_HOST", None),
+            description="Specify the Condor pool to submit jobs to",
+        )
+        scheduler: str = Field(
+            default=os.environ.get("_CONDOR_SCHEDULER_HOST", None),
+            description="Specify the Condor scheduler to submit jobs to",
+        )
+        routing_requirements: dict[str, str] = Field(
+            default_factory=dict,
+            description="Routing requirements for Condor jobs, e.g. target machine",
+        )
+        shell_executable: str = Field(
+            default="/bin/bash",
+            description="Shell executable to be used for Condor job scripts",
+        )
+
     class ApptainerOptions(BaseModel, extra="forbid"):
         """
         Options configuring the behavior of apptainer runtime
@@ -475,6 +497,9 @@ class BuildConfig(BaseModel):
     )
     slurm: SlurmOptions = Field(
         default=SlurmOptions(), description=SlurmOptions.__doc__
+    )
+    condor: CondorOptions = Field(
+        default=CondorOptions(), description=CondorOptions.__doc__
     )
     resources: Resources = Field(
         default=Resources(),

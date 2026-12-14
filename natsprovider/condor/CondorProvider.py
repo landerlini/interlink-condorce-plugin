@@ -9,9 +9,14 @@ CondorConfiguration.initialize_htcondor()
 
 
 class CondorProvider(BaseNatsProvider):
-    def __init__(self, **kwargs):
-        BaseNatsProvider.__init__(self, **kwargs)
-        self.condor = CondorConfiguration()
+    def __init__(self, build_config: BuildConfig, **kwargs):
+        BaseNatsProvider.__init__(self, build_config=build_config, **kwargs)
+        self.condor = CondorConfiguration(
+            pool=build_config.condor.pool,
+            scheduler_name=build_config.condor.scheduler,
+            bearer_token_path=self.build_config.condor.bearer_token_path,
+            token_validity_seconds=self.build_config.condor.token_validity_seconds,
+        )
 
     async def create_pod(
         self, job_name: str, job_sh: str, pod: interlink.PodRequest
@@ -30,10 +35,12 @@ class CondorProvider(BaseNatsProvider):
         )
         condor_options = CondorSubmit(
             job_name=job_name,
+            executable=self.build_config.condor.shell_executable,
             transfer_output_files=["logs"],
             request_cpus=request_cpus,
             request_memory=request_memory,
             request_gpus=request_gpu if (request_gpu and request_gpu > 0) else None,
+            routing_requirements=self.build_config.condor.routing_requirements,
         )
         await self.condor.submit(job_sh, condor_options)
 
