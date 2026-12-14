@@ -297,11 +297,15 @@ class BuildConfig(BaseModel):
         """
 
         pool: str = Field(
-            default=os.environ.get("_CONDOR_COLLECTOR_HOST", None),
+            default=os.environ.get(
+                "_CONDOR_COLLECTOR_HOST", "undefined-collector-host"
+            ),
             description="Specify the Condor pool to submit jobs to",
         )
         scheduler: str = Field(
-            default=os.environ.get("_CONDOR_SCHEDULER_HOST", None),
+            default=os.environ.get(
+                "_CONDOR_SCHEDULER_HOST", "undefined-scheduler-host"
+            ),
             description="Specify the Condor scheduler to submit jobs to",
         )
         routing_requirements: dict[str, str] = Field(
