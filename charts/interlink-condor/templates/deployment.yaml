@@ -50,10 +50,6 @@ spec:
               value: {{ .Values.htcondor.host | default "htcondor" | quote }}
             - name: BEARER_TOKEN_FILE
               value: /run/secrets/infn.it/token
-            - name: _CONDOR_COLLECTOR_HOST
-              value: {{ .Values.htcondor.host | default "htcondor" | quote }}
-            - name: _CONDOR_SCHEDULER_HOST
-              value: {{ .Values.htcondor.schedd | default "htcondor" | quote }}
             - name: DEBUG
               value: {{ .Values.htcondor.debug | default "false" | quote }}
             - name: BEARER_TOKEN_PATH
