@@ -19,12 +19,20 @@ class CondorProvider(BaseNatsProvider):
         """
         Submit the job to condor CE
         """
-        request_gpu = compute_pod_resource(pod, resource="nvidia.com/gpu")
+        request_cpus = compute_pod_resource(
+            pod, resource="cpu", default_per_container="1"
+        )
+        request_memory = compute_pod_resource(
+            pod, resource="memory", default_per_container="128"
+        )
+        request_gpu = compute_pod_resource(
+            pod, resource="nvidia.com/gpu", default_per_container="0"
+        )
         condor_options = CondorSubmit(
             job_name=job_name,
             transfer_output_files=["logs"],
-            request_cpus=compute_pod_resource(pod, resource="cpu"),
-            request_memory=compute_pod_resource(pod, resource="memory"),
+            request_cpus=request_cpus,
+            request_memory=request_memory,
             request_gpus=request_gpu if (request_gpu and request_gpu > 0) else None,
         )
         await self.condor.submit(job_sh, condor_options)
